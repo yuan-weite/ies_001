@@ -59,6 +59,21 @@ public class Ms932FallbackWriterTest {
         eq("\u2010", Ms932FallbackWriter.toEncodable("\u2010", ms932));
         eq("-", Ms932FallbackWriter.toEncodable("\u2011", ms932));
 
+        // 簡体字。初 (U+521D) は MS932 にある。间・给・值 は無く、日本語の字形へ寄せる。
+        eq("\u521D", Ms932FallbackWriter.toEncodable("\u521D", ms932));
+        eq("\u9593", Ms932FallbackWriter.toEncodable("\u95F4", ms932));
+        eqBytes(new byte[] {(byte) 0x8A, (byte) 0xD4},
+                Ms932FallbackWriter.toEncodable("\u95F4", ms932).getBytes(ms932));
+        eq("\u7D66", Ms932FallbackWriter.toEncodable("\u7ED9", ms932));
+        eqBytes(new byte[] {(byte) 0x8B, (byte) 0x8B},
+                Ms932FallbackWriter.toEncodable("\u7ED9", ms932).getBytes(ms932));
+        eq("\u5024", Ms932FallbackWriter.toEncodable("\u503C", ms932));
+        eqBytes(new byte[] {(byte) 0x92, 0x6C},
+                Ms932FallbackWriter.toEncodable("\u503C", ms932).getBytes(ms932));
+        eq("\u521D\u9593,\u7D66\u5024", Ms932FallbackWriter.toEncodable("\u521D\u95F4,\u7ED9\u503C", ms932));
+        eq("\u521D\u95F4,\u7ED9\u503C",
+                Ms932FallbackWriter.toEncodable("\u521D\u95F4,\u7ED9\u503C", StandardCharsets.UTF_8));
+
         // Shift_JIS では逆向きに、同じバイトになる字形を選ぶ
         eq("\u6708", Ms932FallbackWriter.toEncodable("\u2F49", sjis));
         eq("\u301C", Ms932FallbackWriter.toEncodable("\uFF5E", sjis));

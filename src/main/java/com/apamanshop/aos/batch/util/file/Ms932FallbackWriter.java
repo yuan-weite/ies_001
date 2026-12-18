@@ -16,7 +16,8 @@ import java.util.Objects;
  * 康熙部首の「⽉」(U+2F49) は MS932 に無く、{@code FileWriter} がそのまま書くと
  * {@code ?} (0x3F) になる。NFKC では「月」(U+6708) になり、MS932 の 0x8C8E として書ける。
  * 「〜」(U+301C) や「−」(U+2212) のように Java の MS932 と Shift_JIS で対応が分かれる記号は、
- * 相手の符号表にある字形へ寄せる。﨑・髙・㈱・全角英数・半角カナのように、すでに符号化できる文字はそのまま残す。
+ * 相手の符号表にある字形へ寄せる。簡体字の「间」「给」「值」は MS932 に無いので「間」「給」「値」にする。
+ * 﨑・髙・㈱・全角英数・半角カナのように、すでに符号化できる文字はそのまま残す。
  */
 public final class Ms932FallbackWriter extends FilterWriter {
 
@@ -238,6 +239,12 @@ public final class Ms932FallbackWriter extends FilterWriter {
                 return firstEncodable(encoder, 0x2223, 0x007C);
             case 0x3030: // 〰 WAVY DASH → 〜 / ～
                 return firstEncodable(encoder, 0x301C, 0xFF5E, 0x007E);
+            case 0x95F4: // 间 → 間
+                return firstEncodable(encoder, 0x9593);
+            case 0x7ED9: // 给 → 給
+                return firstEncodable(encoder, 0x7D66);
+            case 0x503C: // 值 → 値
+                return firstEncodable(encoder, 0x5024);
             default:
                 return -1;
         }
